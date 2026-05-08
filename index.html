@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Barangay Resource Portal</title>
+  
+  <style>
+    :root {
+      --pink: #FFC0CB;
+      --dark: #000000;
+      --blue: #0056B3;
+      --green: #008000;
+      --red: #CC0000;
+      --grey: #555555;
+      --border: 2px solid #000;
+    }
+
+    body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #f0f0f0; }
+    #app { min-height: 100vh; display: flex; flex-direction: column; }
+    .screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; }
+    .hidden { display: none !important; }
+
+    .form-container, .form-grid { background: white; padding: 30px; border: var(--border); width: 100%; max-width: 700px; box-shadow: 4px 4px 0px #ccc; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .full-width { grid-column: span 2; }
+
+    input, select { padding: 10px; margin-top: 5px; border: var(--border); font-size: 16px; width: 100%; box-sizing: border-box; }
+    label { font-weight: bold; font-size: 14px; }
+    .req { color: red; }
+
+    .btn { padding: 15px 25px; font-weight: bold; border: var(--border); cursor: pointer; margin: 5px; transition: 0.2s; }
+    .btn:hover { opacity: 0.8; }
+    .primary { background: var(--blue); color: white; }
+    .secondary { background: var(--grey); color: white; }
+    .dark { background: var(--dark); color: white; }
+    .success { background: var(--green); color: white; }
+    .danger { background: var(--red); color: white; }
+    .full { width: 100%; max-width: 760px; margin-top: 20px; }
+    .small { min-width: 90px; padding: 5px 8px; font-size: 11px; margin: 2px; }
+
+    .stock-banner { background: #eee; padding: 10px; border: var(--border); margin-bottom: 20px; width: 100%; max-width: 760px; text-align: center; font-weight: bold; }
+    .tabs { display: flex; width: 100%; max-width: 1000px; border-bottom: var(--border); }
+    .tab-btn { padding: 10px 15px; border: var(--border); background: #ddd; cursor: pointer; font-weight: bold; border-bottom: none; margin-right: 2px; }
+    .tab-btn.active { background: var(--blue); color: white; }
+
+    .table-container { width: 100%; max-width: 1000px; background: white; border: var(--border); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 900px; }
+    th, td { border: 1px solid #000; padding: 10px; text-align: center; font-size: 13px; }
+    th { background: #333; color: white; }
+
+    .pink-footer { background: var(--pink); color: black; font-weight: bold; padding: 12px 20px; border-top: var(--border); position: sticky; bottom: 0; width: 100%; box-sizing: border-box; z-index: 100; }
+  </style>
+</head>
+<body>
+
+  <div id="app">
+    <div id="role-selection" class="screen">
+      <h1>BARANGAY RESOURCE PORTAL</h1>
+      <div class="button-group">
+        <button onclick="showScreen('resident-form')" class="btn primary">BORROW RESOURCES</button>
+        <button onclick="showScreen('doc-form')" class="btn secondary">REQUEST DOCUMENTS</button>
+        <button onclick="showScreen('track-request')" class="btn grey">TRACK MY REQUEST</button>
+        <button onclick="showScreen('admin-login')" class="btn dark">ADMIN LOGIN</button>
+      </div>
+    </div>
+
+    <div id="resident-form" class="screen hidden">
+      <div class="header" style="width: 100%; max-width: 700px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <h2>RESOURCE BORROWING FORM</h2>
+        <button onclick="showScreen('role-selection')" class="btn dark small">BACK</button>
+      </div>
+      <div id="stock-monitor" class="stock-banner"></div>
+      <div class="form-grid">
+        <div class="input-group"><label>Full Name <span class="req">*</span></label><input type="text" id="res-name"></div>
+        <div class="input-group"><label>Contact <span class="req">*</span></label><input type="text" id="res-contact" placeholder="11-12 digits"></div>
+        <div class="input-group full-width"><label>Home Address <span class="req">*</span></label><input type="text" id="res-address"></div>
+        <div class="input-group"><label>Select Resource <span class="req">*</span></label><select id="res-item"></select></div>
+        <div class="input-group"><label>Quantity <span class="req">*</span></label><input type="number" id="res-qty"></div>
+        <div class="input-group"><label>Pickup Date <span class="req">*</span></label><input type="date" id="res-pickup"></div>
+        <div class="input-group"><label>Return Date <span class="req">*</span></label><input type="date" id="res-return"></div>
+      </div>
+      <button onclick="submitBorrow()" class="btn success full">SUBMIT BORROW REQUEST</button>
+    </div>
+
+    <div id="doc-form" class="screen hidden">
+      <div class="header" style="width: 100%; max-width: 700px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <h2>OFFICIAL DOCUMENT REQUEST</h2>
+        <button onclick="showScreen('role-selection')" class="btn dark small">BACK</button>
+      </div>
+      <div class="form-container">
+        <div class="input-group"><label>Full Name <span class="req">*</span></label><input type="text" id="doc-name"></div>
+        <div class="input-group"><label>Contact <span class="req">*</span></label><input type="text" id="doc-contact"></div>
+        <div class="input-group"><label>Civil Status <span class="req">*</span></label>
+          <select id="doc-civil">
+            <option>Single</option>
+            <option>Married</option>
+            <option>Widowed</option>
+            <option>Separated</option>
+          </select>
+        </div>
+        <div class="input-group full-width"><label>Home Address <span class="req">*</span></label><input type="text" id="doc-address"></div>
+        <div class="input-group"><label>Document Type <span class="req">*</span></label>
+          <select id="doc-type">
+            <option>Barangay Clearance</option>
+            <option>Certificate of Indigency</option>
+            <option>Certificate of Residency</option>
+            <option>Barangay ID</option>
+          </select>
+        </div>
+        <div class="input-group"><label>Purpose <span class="req">*</span></label><input type="text" id="doc-purpose"></div>
+        <button onclick="submitDoc()" class="btn primary full" style="margin-top:20px">SUBMIT DOCUMENT REQUEST</button>
+      </div>
+    </div>
+
+    <div id="track-request" class="screen hidden">
+      <h2>TRACK YOUR REQUESTS</h2>
+      <div class="form-container">
+        <p style="font-size: 11px; color: #666; margin-bottom: 10px;">Note: Search is case-sensitive. Use exact registered name.</p>
+        <input type="text" id="track-name" placeholder="Enter Exact Registered Name">
+        <div class="button-group">
+          <button onclick="performSearch()" class="btn success">SEARCH ALL STATUS</button>
+          <button onclick="showScreen('role-selection')" class="btn dark">BACK</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="admin-login" class="screen hidden">
+      <h2>ADMIN ACCESS</h2>
+      <div class="form-container">
+        <label>Passcode:</label>
+        <input type="password" id="admin-pass" placeholder="••••" autocomplete="off">
+        <div class="button-group">
+          <button onclick="verifyAdmin()" class="btn success">LOGIN</button>
+          <button onclick="showScreen('role-selection')" class="btn danger">BACK</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="admin-dashboard" class="screen hidden">
+      <div class="header" style="width: 100%; max-width: 1000px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <h2>ADMIN DASHBOARD</h2>
+        <button onclick="showScreen('role-selection')" class="btn danger small">EXIT</button>
+      </div>
+      <div class="tabs">
+        <button onclick="setTab('pending')" class="tab-btn active" id="tab-pending">PENDING</button>
+        <button onclick="setTab('approved')" class="tab-btn" id="tab-approved">ACTIVE</button>
+        <button onclick="setTab('returned')" class="tab-btn" id="tab-returned">COMPLETED</button>
+        <button onclick="setTab('rejected')" class="tab-btn" id="tab-rejected">REJECTED</button>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Name</th><th>Type</th><th>Item/Status</th><th>Qty</th><th>Address</th><th>Contact</th><th>Details</th><th>Actions</th></tr></thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="pink-footer">Admin Contact: 0912-345-6789 | Email: admin@barangay.gov.ph</div>
+  </div>
+
+  <script>
+    const defaultStock = {
+      "Monoblock Chairs": {total: 100, max: 20},
+      "Tables": {total: 10, max: 3},
+      "Tents": {total: 5, max: 1},
+      "Basketballs": {total: 5, max: 1},
+      "Volleyballs": {total: 5, max: 1},
+      "Volleyball Net": {total: 3, max: 1},
+      "L300/H100": {total: 2, max: 1},
+      "Ambulance": {total: 1, max: 1}
+    };
+
+    let stock = JSON.parse(localStorage.getItem('brgy_stock')) || defaultStock;
+    let requests = JSON.parse(localStorage.getItem('brgy_requests')) || { pending: [], approved: [], returned: [], rejected: [] };
+    let currentTab = 'pending';
+
+    function init() {
+      updateStockDisplay();
+      populateSelect();
+    }
+
+    function updateStockDisplay() {
+      const banner = document.getElementById('stock-monitor');
+      if(banner) banner.innerText = Object.keys(stock).map(k => `${k}: ${stock[k].total}`).join(' | ');
+    }
+
+    function populateSelect() {
+      const select = document.getElementById('res-item');
+      if(select) select.innerHTML = Object.keys(stock).map(k => `<option value="${k}">${k}</option>`).join('');
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+      const p = document.getElementById('admin-pass');
+      if(p) p.value = ''; 
+      if(id === 'admin-dashboard') renderTable();
+    }
+
+    function validateContact(num) {
+      return /^\d+$/.test(num) && (num.length === 11 || num.length === 12);
+    }
+
+    function submitBorrow() {
+      const name = document.getElementById('res-name').value.trim();
+      const contact = document.getElementById('res-contact').value.trim();
+      const address = document.getElementById('res-address').value.trim();
+      const item = document.getElementById('res-item').value;
+      const qtyInput = document.getElementById('res-qty').value;
+      const qty = parseInt(qtyInput);
+      const pick = document.getElementById('res-pickup').value;
+      const ret = document.getElementById('res-return').value;
+
+      if(!name || !contact || !address || !pick || qtyInput === "") return alert("Fill all fields!");
+      if(qty <= 0) return alert("Invalid Quantity!");
+      if(!validateContact(contact)) return alert("Invalid Contact (11-12 digits).");
+      if(qty > stock[item].max) return alert(`Limit for ${item} is ${stock[item].max}`);
+
+      requests.pending.unshift({ 
+        name, type: 'Borrow', item, qty, contact, address, 
+        pickup: pick, info: 'Resident', detail: 'Awaiting Pickup', rejectionNote: '' 
+      });
+      saveAndExit("Borrow request sent!");
+    }
+
+    function submitDoc() {
+      const name = document.getElementById('doc-name').value.trim();
+      const contact = document.getElementById('doc-contact').value.trim();
+      const address = document.getElementById('doc-address').value.trim();
+      const civil = document.getElementById('doc-civil').value;
+      const type = document.getElementById('doc-type').value;
+
+      if(!name || !contact || !address) return alert("Fill all fields!");
+      if(!validateContact(contact)) return alert("Invalid Contact Number.");
+
+      requests.pending.unshift({ 
+        name, type: 'Document', item: type, qty: 1, contact, address, 
+        pickup: new Date().toLocaleDateString(), info: civil, detail: 'Processing', rejectionNote: '' 
+      });
+      saveAndExit("Document request sent!");
+    }
+
+    function renderTable() {
+      const body = document.getElementById('table-body');
+      body.innerHTML = '';
+      requests[currentTab].forEach((r, index) => {
+        let actionLabel = r.type === 'Borrow' ? 'Mark Returned' : 'Mark Issued';
+        body.innerHTML += `<tr>
+          <td><b>${r.name}</b></td><td>${r.type}</td>
+          <td>${r.item}<br><small>(${r.info})</small></td>
+          <td>${r.qty}</td><td>${r.address}</td><td>${r.contact}</td>
+          <td>${currentTab === 'returned' ? r.detail : r.pickup}</td>
+          <td>
+            ${currentTab === 'pending' ? `
+              <button onclick="moveReq(${index}, 'approved')" class="btn success small">Approve</button> 
+              <button onclick="rejectWithNote(${index})" class="btn danger small">Reject (X)</button>` : ''}
+            ${currentTab === 'approved' ? `<button onclick="moveReq(${index}, 'returned')" class="btn primary small">${actionLabel}</button>` : ''}
+            <button onclick="deleteReq(${index})" class="btn dark small">Delete</button>
+          </td>
+        </tr>`;
+      });
+    }
+
+    function rejectWithNote(idx) {
+      let reason = prompt("Enter the reason for rejection:");
+      if (reason === null) return; 
+      if (reason.trim() === "") reason = "No specific reason provided.";
+      
+      let r = requests.pending.splice(idx, 1)[0];
+      r.rejectionNote = reason;
+      r.detail = "Rejected";
+      requests.rejected.unshift(r);
+      
+      save();
+      renderTable();
+    }
+
+    function moveReq(idx, target) {
+      let r = requests[currentTab].splice(idx, 1)[0];
+      if(target === 'approved') {
+        if(r.type === 'Borrow') { stock[r.item].total -= r.qty; r.detail = "Borrowed"; } 
+        else { r.detail = "Ready"; }
+      }
+      if(target === 'returned') {
+        if(r.type === 'Borrow') { stock[r.item].total += r.qty; r.detail = "Returned"; } 
+        else { r.detail = "Issued"; }
+      }
+      requests[target].unshift(r);
+      save(); renderTable(); updateStockDisplay();
+    }
+
+    function deleteReq(idx) {
+      if(confirm("Delete record?")) { requests[currentTab].splice(idx, 1); save(); renderTable(); }
+    }
+
+    function verifyAdmin() {
+      const p = document.getElementById('admin-pass');
+      if(p.value === "1234") showScreen('admin-dashboard');
+      else { alert("Wrong Passcode!"); p.value = ''; }
+    }
+
+    function setTab(t) {
+      currentTab = t;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`tab-${t}`).classList.add('active');
+      renderTable();
+    }
+
+    function save() {
+      localStorage.setItem('brgy_stock', JSON.stringify(stock));
+      localStorage.setItem('brgy_requests', JSON.stringify(requests));
+    }
+
+    function saveAndExit(msg) { save(); alert(msg); location.reload(); }
+
+    function performSearch() {
+      const searchName = document.getElementById('track-name').value.trim();
+      if(!searchName) return alert("Enter exact registered name.");
+      
+      let report = [];
+      for (let k in requests) {
+        requests[k].forEach(r => {
+          if(r.name === searchName) {
+            let statusText = (k === 'returned') ? r.detail : k.toUpperCase();
+            let entry = `RESOURCE: ${r.item}\nQTY: ${r.qty}\nSTATUS: ${statusText}`;
+            if(k === 'rejected' && r.rejectionNote) entry += `\nREASON: ${r.rejectionNote}`;
+            report.push(entry);
+          }
+        });
+      }
+      if(report.length > 0) alert(`SEARCH RESULTS FOR: ${searchName}\n\n${report.join('\n------------------\n')}`);
+      else alert("No records found. Case-sensitive!");
+    }
+
+    init();
+  </script>
+</body>
+</html>
